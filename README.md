@@ -54,7 +54,7 @@
 
 ### 直接使用
 
-到 [Releases](https://github.com/LangXu6/plot-vector-generator/releases/latest) 下载 `地块矢量文件生成器.exe`，双击即可运行。单文件，无需安装 Python，也无需联网。
+到 [Releases](https://github.com/LangXu6/plot-vector-generator/releases/latest) 下载 `PlotVectorGenerator-v1.0.0-win64.exe`（即「地块矢量文件生成器」），双击即可运行。单文件，无需安装 Python，也无需联网。
 
 首次使用建议：
 
