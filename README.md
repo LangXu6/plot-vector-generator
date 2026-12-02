@@ -166,7 +166,7 @@ PROJCS["CGCS2000_3_Degree_GK_Zone_39",
 
 **Shapefile 二进制**：`struct` 手写主文件、索引文件、DBF。含 bbox 计算、记录头、字段描述符、数值字段右对齐补空格等细节。
 
-**SBN/SBX 空间索引**：按 ESRI 格式写入，文件长度公式为 `.sbn = 108 + 24n`、`.sbx = 100 + 8(n+1)`，n 为要素数。索引头里 bbox 用大端 double（与 shp 主文件的小端相反），这是当年逆向时最容易踩的坑。
+**SBN/SBX 空间索引**：按 ESRI 格式写入，文件长度公式为 `.sbn = 108 + 24n`、`.sbx = 100 + 8(n+1)`，n 为要素数。索引头里 bbox 用大端 double（与 shp 主文件的小端相反），这是逆向该格式时最容易踩的坑。
 
 **环向**：外环统一为顺时针，与 ArcGIS 输出一致；同时做首尾重复点清理与自相交检查。
 
@@ -174,11 +174,31 @@ PROJCS["CGCS2000_3_Degree_GK_Zone_39",
 
 ---
 
+## 仓库结构
+
+```
+plot-vector-generator/
+├── src/
+│   ├── app.py            界面与交互（tkinter），含坐标系选择、多地块切换、自检
+│   ├── build.py          坐标判定、投影、环向纠正、单块与多块生成管线
+│   ├── geo.py            椭球参数、高斯-克吕格正反算、EPSG 查询、.prj 生成
+│   ├── shpio.py          Shapefile 二进制写入（shp/shx/dbf/prj/sbn/sbx/shp.xml）
+│   ├── parsers.py        xls / xlsx / csv 读取，支持多工作表
+│   ├── version_info.txt  exe 版本资源（版权、作者、说明）
+│   └── assets/           打赏收款码，打包时嵌入
+├── docs/screenshots/     界面截图
+├── 使用说明.txt           面向使用者的中文说明
+├── LICENSE / NOTICE      Apache-2.0 全文与第三方组件清单
+└── requirements.txt
+```
+
+---
+
 ## 已知限制
 
 - 只处理单环面（一个地块一个外环），不支持带洞的多边形与多部件；
 - C 型字段上限 254 字节，超长会被截断；
-- 也没有做拓扑检查（重叠、缝隙），面积以图形自身计算为准；
+- 未做拓扑检查（重叠、缝隙），面积以图形自身计算为准；
 - 未在 macOS / Linux 上测试，界面基于 Windows 的 ttk 主题调过。
 
 ---
