@@ -5,6 +5,7 @@
 """
 import json
 import os
+import shutil
 import sys
 import webbrowser
 
@@ -646,6 +647,18 @@ class App(tk.Tk):
         style.configure("TRadiobutton", background=bg)
         style.configure("Treeview", rowheight=21)
 
+    def _check(self, parent, text, variable, command=None):
+        """原生复选框。
+
+        clam 主题的勾选状态画成一个叉（✗），和「未选中 / 出错」容易混淆，
+        这里改用 tk 原生控件，选中时是清晰的对号。
+        """
+        bg = self.cget("bg")
+        return tk.Checkbutton(parent, text=text, variable=variable, command=command,
+                              bg=bg, activebackground=bg, fg="#111827",
+                              selectcolor="#ffffff", highlightthickness=0,
+                              bd=0, anchor="w")
+
     # --------------------------------------------------------------------- ui
     def _build_ui(self):
         root = ttk.Frame(self, padding=(14, 10, 14, 10))
@@ -680,9 +693,8 @@ class App(tk.Tk):
                    command=self._choose_crs).grid(row=0, column=2, sticky="w")
 
         self.var_close = tk.BooleanVar(value=True)
-        ttk.Checkbutton(cf, text="首尾点重复存储", variable=self.var_close,
-                        command=self._refresh_all).grid(row=0, column=3, sticky="w", padx=(20, 0))
-
+        self._check(cf, "首尾点重复存储", self.var_close,
+                    self._refresh_all).grid(row=0, column=3, sticky="w", padx=(20, 0))
         self.lbl_crs = ttk.Label(cf, text="", style="Proj.TLabel")
         self.lbl_crs.grid(row=1, column=0, columnspan=6, sticky="w", pady=(7, 0))
 
@@ -707,10 +719,23 @@ class App(tk.Tk):
         self.lbl_order = ttk.Label(bar, text="", style="Hint.TLabel")
         self.lbl_order.pack(side="left", padx=(14, 0))
 
+        # 示范表格：随程序附带，点一下用 Excel 打开查看/填写
+        lnk_demo = tk.Label(bar, text="示范表格 ↗", fg="#0a66c2", cursor="hand2",
+                            font=("Microsoft YaHei UI", 9, "underline"))
+        lnk_demo.pack(side="right")
+        lnk_demo.bind("<Button-1>", lambda e: self._open_demo_table())
+
         btn = ttk.Frame(pf)
         btn.grid(row=2, column=0, sticky="ew", pady=(8, 4))
         ttk.Button(btn, text="导入 Excel / CSV…", command=self._import_file).pack(side="left")
-        ttk.Button(btn, text="粘贴示例", command=self._fill_demo).pack(side="left", padx=(6, 0))
+        mb = ttk.Menubutton(btn, text="粘贴示例 ▾")
+        demo_menu = tk.Menu(mb, tearoff=False)
+        demo_menu.add_command(label="经纬度示例（度）",
+                              command=lambda: self._fill_demo("geo"))
+        demo_menu.add_command(label="高斯投影示例（北 X, 东 Y）",
+                              command=lambda: self._fill_demo("proj"))
+        mb.configure(menu=demo_menu)
+        mb.pack(side="left", padx=(6, 0))
         ttk.Button(btn, text="反转点序", command=self._reverse_points).pack(side="left", padx=(6, 0))
         ttk.Button(btn, text="清空", command=self._clear_coords).pack(side="left", padx=(6, 0))
 
@@ -767,9 +792,9 @@ class App(tk.Tk):
             r += 1
 
         self.var_auto_area = tk.BooleanVar(value=False)
-        ttk.Checkbutton(af, text="地块面积取图形面积（勾选后自动计算）", variable=self.var_auto_area,
-                        command=self._toggle_area).grid(row=r, column=0, columnspan=2,
-                                                        sticky="w", pady=(2, 0))
+        self._check(af, "地块面积取图形面积（勾选后自动计算）", self.var_auto_area,
+                    self._toggle_area).grid(row=r, column=0, columnspan=2,
+                                            sticky="w", pady=(2, 0))
         r += 1
         ttk.Separator(af, orient="horizontal").grid(row=r, column=0, columnspan=2,
                                                     sticky="ew", pady=(6, 4))
@@ -812,10 +837,10 @@ class App(tk.Tk):
         self.var_name = tk.StringVar()
         ttk.Entry(line2, textvariable=self.var_name, width=26).pack(side="left", padx=(6, 14))
         self.var_zip = tk.BooleanVar(value=True)
-        ttk.Checkbutton(line2, text="打包 zip", variable=self.var_zip).pack(side="left")
+        self._check(line2, "打包 zip", self.var_zip).pack(side="left")
         self.var_meta = tk.BooleanVar(value=True)
-        ttk.Checkbutton(line2, text="生成 .shp.xml 元数据",
-                        variable=self.var_meta).pack(side="left", padx=(10, 0))
+        self._check(line2, "生成 .shp.xml 元数据",
+                    self.var_meta).pack(side="left", padx=(10, 0))
         self.btn_run = ttk.Button(line2, text="生成矢量文件", style="Accent.TButton",
                                   command=self._run)
         self.btn_run.pack(side="right")
@@ -1196,16 +1221,50 @@ class App(tk.Tk):
             messagebox.showerror("导入失败", "%s" % exc)
             self._log("导入失败：%s" % exc, "err")
 
-    def _fill_demo(self):
+    def _fill_demo(self, kind="geo"):
+        """填入示例：经纬度 / 高斯-克吕格平面坐标（北 X, 东 Y）。"""
         self._exit_multi()
-        demo = """120.10000000, 30.20000000
-120.10180000, 30.20000000
-120.10180000, 30.19860000
-120.10000000, 30.19860000"""
+        if kind == "proj":
+            demo = """4416400.000, 39449000.000
+4416400.000, 39449210.000
+4416610.000, 39449210.000
+4416610.000, 39449000.000"""
+            self.var_mode.set("proj")
+            self._log("已填入平面坐标示例：北 X, 东 Y，东坐标带 39 带号前缀"
+                      "（中央经线 117°，EPSG:4527）。示例数据为虚拟，仅演示格式。", "dim")
+        else:
+            demo = """116.40000000, 39.90000000
+116.40180000, 39.90000000
+116.40180000, 39.89860000
+116.40000000, 39.89860000"""
+            self.var_mode.set("geo")
+            self._log("已填入经纬度示例：经度, 纬度（按经度自动取带号）。"
+                      "示例数据为虚拟，仅演示格式。", "dim")
         self.txt.delete("1.0", "end")
         self.txt.insert("1.0", demo)
-        self.var_mode.set("geo")
         self._refresh_all()
+
+    def _open_demo_table(self):
+        """打开随程序附带的省系统示范表格（交给 Excel / WPS 显示）。"""
+        src = res_path("assets", "demo_table.xls")
+        if not os.path.exists(src):
+            messagebox.showwarning(
+                "找不到示范表格",
+                "安装包里缺少示范表格文件，请重新下载完整版本。")
+            return
+        target = os.path.join(os.path.dirname(self._config_path()), "示范表格.xls")
+        try:
+            if not os.path.exists(target):
+                shutil.copyfile(src, target)
+        except OSError:
+            target = src
+        try:
+            os.startfile(target)
+            self._log("已打开示范表格：%s" % target, "dim")
+        except Exception as exc:
+            messagebox.showerror(
+                "打不开示范表格",
+                "无法调用系统默认程序打开：\n%s\n\n%s" % (target, exc))
 
     def _clear_coords(self):
         self._exit_multi()
