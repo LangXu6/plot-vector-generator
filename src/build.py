@@ -59,6 +59,40 @@ def swap_to_xy(points, order):
     return [(p[0], p[1]) for p in points]
 
 
+def strip_zone_prefix(points):
+    """处理「带号 + 东坐标」写法，如 39500000.000 → 500000.000。
+
+    省系统模板里 Y 列写作 DHxxxxxx.xxx，DH 是带号（39），
+    实际东坐标只有后 6 位。返回 (清理后的点, 带号或 None)。
+    """
+    zone = None
+    for p in points:
+        for v in p:
+            if abs(v) >= 1e7:
+                z = int(abs(v) // 1e6)
+                rest = abs(v) - z * 1e6
+                if 1 <= z <= 60 and 0 <= rest <= 1e6:
+                    zone = z
+                    break
+        if zone is not None:
+            break
+    if zone is None:
+        return [(p[0], p[1]) for p in points], None
+
+    out = []
+    for p in points:
+        q = []
+        for v in p:
+            if abs(v) >= 1e7:
+                z = int(abs(v) // 1e6)
+                rest = abs(v) - z * 1e6
+                if 1 <= z <= 60 and 0 <= rest <= 1e6:
+                    v = rest if v >= 0 else -rest
+            q.append(v)
+        out.append((q[0], q[1]))
+    return out, zone
+
+
 def geo_to_xy(points, lon_first=True):
     """lon/lat -> (lon, lat) pairs used for projection."""
     if lon_first:
@@ -146,7 +180,15 @@ def build(out_dir, basename, raw_points, *, mode, ell_key="CGCS2000", width=3,
         notes.append("已按 中央经线 %g° 投影" % cm)
         order_text = "经纬度"
     else:
-        projected = swap_to_xy(raw_points, order)
+        pts_in, zdet = strip_zone_prefix(raw_points)
+        if zdet is not None:
+            if zone is None:
+                zone = zdet
+            elif int(zone) != zdet:
+                notes.append("Y 列自带带号 %d，已按数据生成（原界面带号 %s）" % (zdet, zone))
+                zone = zdet
+            notes.append("Y 列带号前缀已剥离（%dxxxxxx → xxxxxx）" % zdet)
+        projected = swap_to_xy(pts_in, order)
         cm = geo.central_meridian(zone, width) if zone else None
         order_text = "平面坐标（%s）" % ("北,东" if order == "NE" else "东,北")
 
@@ -233,8 +275,16 @@ def build_multi(out_dir, basename, plots, *, mode, ell_key="CGCS2000", width=3,
         notes.append("已按 中央经线 %g° 投影" % cm)
         order_text = "经纬度"
     else:
+        stripped = [strip_zone_prefix(pl["points"]) for pl in plots]
+        zdet = next((z for _, z in stripped if z is not None), None)
+        if zdet is not None:
+            if zone is None or int(zone) != zdet:
+                if zone is not None:
+                    notes.append("Y 列自带带号 %d，已按数据生成（原界面带号 %s）" % (zdet, zone))
+                zone = zdet
+            notes.append("Y 列带号前缀已剥离（%dxxxxxx → xxxxxx）" % zdet)
         cm = geo.central_meridian(zone, width) if zone else None
-        projected = [swap_to_xy(pl["points"], order) for pl in plots]
+        projected = [swap_to_xy(pts, order) for pts, _ in stripped]
         order_text = "平面坐标（%s）" % ("北,东" if order == "NE" else "东,北")
 
     wkt = geo.prj_wkt(ell_key, width, zone, prefix, cm)

@@ -40,21 +40,79 @@ def to_number(token):
     raise ValueError(token)
 
 
-def parse_coord_text(text):
-    """Parse free-form text into [(v1, v2), ...]. Skips blank/header lines."""
-    rows, skipped = [], []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        cells = [c for c in _SPLIT.split(line) if c.strip()]
-        if len(cells) < 2:
-            skipped.append(line)
+_HEADER_HINT = ("x", "y", "e", "n", "经度", "纬度", "东", "北", "lon", "lat",
+                "坐标", "序号", "objectid")
+
+
+def _looks_header(cells):
+    """表头行：至少两个单元格，且几乎没有数字、含坐标相关字样。"""
+    if len(cells) < 2:
+        return False
+    numeric = sum(1 for c in cells if _is_num(c))
+    if numeric >= 2:
+        return False
+    joined = "".join(cells).lower()
+    return any(k in joined for k in _HEADER_HINT)
+
+
+def _is_index_column(rows):
+    """首列是否为 1,2,3… 的序号列（OBJECTID / 序号）。"""
+    seq = []
+    for r in rows:
+        if not r:
             continue
         try:
-            rows.append((to_number(cells[0]), to_number(cells[1])))
+            v = to_number(r[0])
         except ValueError:
-            skipped.append(line)
+            continue
+        if abs(v - round(v)) > 1e-9:
+            return False
+        seq.append(int(round(v)))
+        if len(seq) >= 5:
+            break
+    return len(seq) >= 3 and seq == list(range(1, len(seq) + 1))
+
+
+def parse_coord_text(text):
+    """Parse free-form text into [(v1, v2), ...].
+
+    兼容三种粘贴形态：
+      1.  纯两列 "x, y"；
+      2.  Excel 三列 "OBJECTID<TAB>X<TAB>Y"（带表头，自动跳过序号列）；
+      3.  表头写「经度/纬度」「X/Y」「东/北」等，按表头定位列。
+    """
+    raw = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        raw.append((s, [c for c in _SPLIT.split(s) if c.strip()]))
+
+    hdr_i = -1
+    for i, (_, cells) in enumerate(raw[:3]):
+        if _looks_header(cells):
+            hdr_i = i
+            break
+
+    body = [cells for _, cells in raw[hdr_i + 1:]]
+    if hdr_i >= 0:
+        ci, cj = pick_xy_columns(raw[hdr_i][1], body)
+    elif _is_index_column(body):
+        ci, cj = 1, 2
+    else:
+        ci, cj = 0, 1
+
+    rows, skipped = [], []
+    for i, (s, cells) in enumerate(raw):
+        if i == hdr_i:
+            continue
+        if len(cells) <= max(ci, cj):
+            skipped.append(s)
+            continue
+        try:
+            rows.append((to_number(cells[ci]), to_number(cells[cj])))
+        except ValueError:
+            skipped.append(s)
     return rows, skipped
 
 
