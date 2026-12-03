@@ -1197,23 +1197,15 @@ class App(tk.Tk):
             self._log("导入失败：%s" % exc, "err")
 
     def _fill_demo(self):
-        """按省系统示范表格的写法填入示例：OBJECTID / X（北）/ Y（带号+东）。"""
         self._exit_multi()
-        demo = ("OBJECTID\tX\tY\n"
-                "1\t4057784.841\t39504650.836\n"
-                "2\t4057787.669\t39504748.746\n"
-                "3\t4057881.775\t39504752.986\n"
-                "4\t4057891.843\t39504698.884\n"
-                "5\t4057961.642\t39504694.107\n"
-                "6\t4057954.395\t39504631.967\n"
-                "7\t4057839.648\t39504627.022\n"
-                "8\t4057833.526\t39504591.706")
+        demo = """120.10000000, 30.20000000
+120.10180000, 30.20000000
+120.10180000, 30.19860000
+120.10000000, 30.19860000"""
         self.txt.delete("1.0", "end")
         self.txt.insert("1.0", demo)
-        self.var_mode.set("proj")
+        self.var_mode.set("geo")
         self._refresh_all()
-        self._log("已填入示例：三列 OBJECTID / X（北）/ Y（带号+东），"
-                  "可直接改成自己的数据", "dim")
 
     def _clear_coords(self):
         self._exit_multi()
