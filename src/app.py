@@ -17,8 +17,8 @@ import build as core
 import parsers
 import shpio
 
-APP_TITLE = "地块矢量文件生成器  v1.0"
-APP_VERSION = "1.0"
+APP_TITLE = "地块矢量文件生成器  v1.0.0.1"
+APP_VERSION = "1.0.0.1"
 CONFIG_NAME = "config.json"
 
 # ---- 署名信息：如需修改，只改这几行即可

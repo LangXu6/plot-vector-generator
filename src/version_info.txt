@@ -3,8 +3,8 @@
 # 打包时用 --version-file version_info.txt
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 0, 0, 0),
-    prodvers=(1, 0, 0, 0),
+    filevers=(1, 0, 0, 1),
+    prodvers=(1, 0, 0, 1),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -19,13 +19,13 @@ VSVersionInfo(
           '080404B0',
           [StringStruct('CompanyName', '琅珝'),
            StringStruct('FileDescription', '地块矢量文件生成器 — 省系统 Shapefile 生成工具'),
-           StringStruct('FileVersion', '1.0.0.0'),
+           StringStruct('FileVersion', '1.0.0.1'),
            StringStruct('InternalName', '地块矢量文件生成器'),
            StringStruct('LegalCopyright', '版权所有 (C) 2026 琅珝'),
            StringStruct('LegalTrademarks', '琅珝'),
            StringStruct('OriginalFilename', '地块矢量文件生成器.exe'),
            StringStruct('ProductName', '地块矢量文件生成器'),
-           StringStruct('ProductVersion', '1.0.0.0'),
+           StringStruct('ProductVersion', '1.0.0.1'),
            StringStruct('Comments', '作者：琅珝　邮箱：lx21413@foxmail.com　'
                                      'GitHub：github.com/LangXu6　'
                                      'B站：space.bilibili.com/297016991'),

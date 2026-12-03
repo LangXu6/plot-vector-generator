@@ -54,7 +54,7 @@
 
 ### 直接使用
 
-到 [Releases](https://github.com/LangXu6/plot-vector-generator/releases/latest) 下载 `PlotVectorGenerator-v1.0.0-win64.exe`（即「地块矢量文件生成器」），双击即可运行。单文件，无需安装 Python，也无需联网。
+到 [Releases](https://github.com/LangXu6/plot-vector-generator/releases/latest) 下载 `PlotVectorGenerator-v1.0.0.1-win64.exe`（即「地块矢量文件生成器」），双击即可运行。单文件，无需安装 Python，也无需联网。
 
 首次使用建议：
 
@@ -185,12 +185,26 @@ plot-vector-generator/
 │   ├── shpio.py          Shapefile 二进制写入（shp/shx/dbf/prj/sbn/sbx/shp.xml）
 │   ├── parsers.py        xls / xlsx / csv 读取，支持多工作表
 │   ├── version_info.txt  exe 版本资源（版权、作者、说明）
-│   └── assets/           打赏收款码，打包时嵌入
+│   └── assets/           打赏收款码与示范表格模板，打包时嵌入
 ├── docs/screenshots/     界面截图
 ├── 使用说明.txt           面向使用者的中文说明
+├── CHANGELOG.md          版本更新记录
 ├── LICENSE / NOTICE      Apache-2.0 全文与第三方组件清单
 └── requirements.txt
 ```
+
+---
+
+## 更新日志
+
+当前版本 **v1.0.0.1**（2026-12-03）。相对 v1.0.0：
+
+- 坐标面板新增「示范表格 ↗」链接，一键打开随程序附带的省系统导入模板；
+- 「粘贴示例」改为下拉菜单，分「经纬度示例」与「高斯投影示例（北 X, 东 Y）」；
+- 修复复选框选中状态显示成叉号的问题（改为对号）；
+- 示例坐标换成虚拟的北京范围；**坐标生成逻辑与输出结构未改动**。
+
+完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
