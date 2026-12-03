@@ -160,27 +160,6 @@ PROJCS["CGCS2000_3_Degree_GK_Zone_39",
 
 ---
 
-## 仓库结构
-
-```
-plot-vector-generator/
-├── src/
-│   ├── app.py            界面与交互（tkinter），含坐标系选择、多地块切换、自检
-│   ├── build.py          坐标判定、投影、环向纠正、单块与多块生成管线
-│   ├── geo.py            椭球参数、高斯-克吕格正反算、EPSG 查询、.prj 生成
-│   ├── shpio.py          Shapefile 二进制写入（shp/shx/dbf/prj/sbn/sbx/shp.xml）
-│   ├── parsers.py        xls / xlsx / csv 读取，支持多工作表
-│   ├── version_info.txt  exe 版本资源（版权、作者、说明）
-│   └── assets/           打赏收款码与示范表格模板，打包时嵌入
-├── docs/screenshots/     界面截图
-├── 使用说明.txt           面向使用者的中文说明
-├── CHANGELOG.md          版本更新记录
-├── LICENSE / NOTICE      Apache-2.0 全文与第三方组件清单
-└── requirements.txt
-```
-
----
-
 ## 更新日志
 
 当前版本 **v1.0.0.1**（2026-12-03）。相对 v1.0.0：
